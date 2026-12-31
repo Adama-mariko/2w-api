@@ -8,6 +8,9 @@ export const registerSchema = z.object({
 })
 export type RegisterInput = z.output<typeof registerSchema>
 
+export const checkPhoneSchema = z.object({ phone: phoneSchema })
+export type CheckPhoneInput = z.output<typeof checkPhoneSchema>
+
 export const loginSchema = z.object({
   phone: phoneSchema,
   pin: pinSchema,

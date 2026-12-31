@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest"
 import { InvalidInputException } from "../../src/exceptions/common/invalid_input.exception"
-import { changePinSchema, loginSchema, registerSchema } from "../../src/validators/auth.validator"
+import {
+  changePinSchema,
+  checkPhoneSchema,
+  loginSchema,
+  registerSchema,
+} from "../../src/validators/auth.validator"
 import { parseInput } from "../../src/validators/parse_input"
 
 describe("auth validators", () => {
@@ -40,5 +45,13 @@ describe("auth validators", () => {
     expect(() => parseInput(changePinSchema, { currentPin: "1111", newPin: "22" })).toThrow(
       InvalidInputException,
     )
+  })
+
+  it("checkPhone normalise le numéro et refuse un numéro invalide", () => {
+    expect(parseInput(checkPhoneSchema, { phone: "90 12 34 56" })).toEqual({
+      phone: "+22890123456",
+    })
+    expect(() => parseInput(checkPhoneSchema, { phone: "12" })).toThrow(InvalidInputException)
+    expect(() => parseInput(checkPhoneSchema, undefined)).toThrow(InvalidInputException)
   })
 })

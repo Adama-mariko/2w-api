@@ -3,7 +3,7 @@ import { REGION } from "./config"
 
 setGlobalOptions({ region: REGION, maxInstances: 10 })
 
-export { changePin, login, register } from "./handlers/auth/auth.handlers"
+export { changePin, checkPhone, login, register } from "./handlers/auth/auth.handlers"
 export { resetPin, setUserBlocked, topUp } from "./handlers/admin/admin.handlers"
 export { adminStats, merchantStats } from "./handlers/stats/stats.handlers"
 export { addExpense, budget, deleteExpense } from "./handlers/expense/expense.handlers"
