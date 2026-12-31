@@ -4,6 +4,7 @@ import { REGION } from "./config"
 setGlobalOptions({ region: REGION, maxInstances: 10 })
 
 export { changePin, login, register } from "./handlers/auth/auth.handlers"
+export { pay } from "./handlers/payment/payment.handlers"
 export {
   approveMerchant,
   becomeMerchant,

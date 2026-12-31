@@ -1,6 +1,7 @@
-import { storage } from "../../src/firebase"
+import { db, storage } from "../../src/firebase"
 import { merchantFilePaths } from "../../src/models/merchant"
 import RegisterService from "../../src/services/auth/register.service"
+import ApproveMerchantService from "../../src/services/merchant/approve_merchant.service"
 import BecomeMerchantService from "../../src/services/merchant/become_merchant.service"
 
 let counter = 0
@@ -34,4 +35,22 @@ export async function createPendingMerchant(
   await uploadMerchantFiles(user.uid)
   await new BecomeMerchantService().call({ uid: user.uid, shopName, location })
   return user
+}
+
+/** Crée un marchand validé par l'administration, avec son ID 2W-WW###. */
+export async function createValidatedMerchant(shopName = "Boutique Ama") {
+  const user = await createPendingMerchant(shopName)
+  const { merchantCode } = await new ApproveMerchantService().call({
+    merchantUid: user.uid,
+    adminUid: "admin-1",
+  })
+  return { ...user, merchantCode }
+}
+
+export async function setBalance(uid: string, balance: number): Promise<void> {
+  await db.doc(`users/${uid}`).update({ balance })
+}
+
+export async function getBalance(uid: string): Promise<number> {
+  return ((await db.doc(`users/${uid}`).get()).data() as { balance: number }).balance
 }

@@ -4,6 +4,7 @@ export default defineConfig({
   test: {
     include: ["test/**/*.test.ts"],
     environment: "node",
+    pool: "forks",
     fileParallelism: false,
     testTimeout: 30_000,
     hookTimeout: 30_000,
