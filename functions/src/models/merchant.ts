@@ -22,6 +22,8 @@ export interface MerchantDoc {
   createdAt: Timestamp
   reviewedAt: Timestamp | null
   reviewedBy: string | null
+  /** Dernier paiement reçu : sert à compter les marchands actifs (30 derniers jours). */
+  lastSaleAt: Timestamp | null
 }
 
 export function merchantFilePaths(uid: string) {

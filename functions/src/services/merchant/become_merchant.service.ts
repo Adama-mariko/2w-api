@@ -46,6 +46,7 @@ export default class BecomeMerchantService {
       photoPath: files.photoPath,
       createdAt: FieldValue.serverTimestamp(),
       reviewedAt: null,
+      lastSaleAt: null,
       reviewedBy: null,
     }
     await merchantRef.set(merchant)
