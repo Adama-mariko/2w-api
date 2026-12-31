@@ -57,7 +57,7 @@ Définissez avant `GCLOUD_PROJECT` (et `gcloud auth application-default login` e
 - Activer **App Check** (Play Integrity) dans l'application, puis `enforceAppCheck: true` sur les fonctions appelables : seule l'application officielle pourra alors les appeler.
 - Créer le compte admin avec `scripts/admin_tools.mjs grant-admin`, et lui activer la double authentification Google.
 
-**Limites connues** (inhérentes au choix d'un PIN à 4 chiffres, validé avec le client) : quelqu'un qui connaît un numéro de téléphone peut bloquer ce compte 15 minutes en tapant 3 faux PIN ; un marchand peut renvoyer ses pièces après validation (l'administration ne les relit pas automatiquement).
+**Limites connues** (inhérentes au choix d'un PIN à 4 chiffres, validé avec le client) : quelqu'un qui connaît un numéro de téléphone peut bloquer ce compte 15 minutes en tapant 3 faux PIN ; un marchand peut renvoyer ses pièces après validation (l'administration ne les relit pas automatiquement) ; la fonction `checkPhone` (étape « numéro » de la connexion) révèle si un numéro a un compte 2W : choix de confort validé avec le client, atténué par App Check une fois activé.
 
 ## Code
 

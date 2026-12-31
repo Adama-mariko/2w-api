@@ -9,6 +9,7 @@ import { PinIncorrectException } from "../../src/exceptions/auth/pin_incorrect.e
 import { db } from "../../src/firebase"
 import type { SecretDoc, UserDoc } from "../../src/models/user"
 import ChangePinService from "../../src/services/auth/change_pin.service"
+import CheckPhoneService from "../../src/services/auth/check_phone.service"
 import LoginService from "../../src/services/auth/login.service"
 import RegisterService from "../../src/services/auth/register.service"
 import { catchError, clearFirestore, readDoc } from "../helpers/emulator"
@@ -21,6 +22,26 @@ async function registerKofi() {
 
 describe("auth", () => {
   beforeEach(clearFirestore)
+
+  describe("checkPhone", () => {
+    it("dit si le numéro a un compte", async () => {
+      const service = new CheckPhoneService()
+      expect(await service.call({ phone: kofi.phone })).toEqual({ exists: false })
+
+      await registerKofi()
+
+      expect(await service.call({ phone: kofi.phone })).toEqual({ exists: true })
+      expect(await service.call({ phone: "+22891111111" })).toEqual({ exists: false })
+    })
+
+    it("ne renvoie rien d'autre que « exists » (aucun nom, ID ni solde)", async () => {
+      await registerKofi()
+
+      const result = await new CheckPhoneService().call({ phone: kofi.phone })
+
+      expect(Object.keys(result)).toEqual(["exists"])
+    })
+  })
 
   describe("register", () => {
     it("crée le compte avec un solde de 0 et un identifiant 2W-US001", async () => {
