@@ -7,3 +7,8 @@ export function formatCode(prefix: string, sequence: number): string {
 export function cleanText(value: string): string {
   return value.replace(/\s+/g, " ").trim()
 }
+
+/** Montant lisible : formatAmount(5000) donne "5 000 FCFA". */
+export function formatAmount(amount: number): string {
+  return `${String(Math.trunc(amount)).replace(/\B(?=(\d{3})+(?!\d))/g, " ")} FCFA`
+}
