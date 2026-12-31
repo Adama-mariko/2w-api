@@ -18,3 +18,7 @@ export interface SecretDoc {
   pinAttempts: number
   lockedUntil: Timestamp | null
 }
+
+export function avatarPath(uid: string): string {
+  return `users/${uid}/avatar.jpg`
+}

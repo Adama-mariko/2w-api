@@ -13,6 +13,7 @@ export {
   registerDevice,
   unregisterDevice,
 } from "./handlers/notification/notification.handlers"
+export { updateProfile } from "./handlers/profile/profile.handlers"
 export { pay } from "./handlers/payment/payment.handlers"
 export {
   approveMerchant,
