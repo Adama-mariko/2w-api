@@ -175,6 +175,57 @@ describe("règles Firestore : notifications", () => {
   })
 })
 
+describe("règles Storage : photo de profil", () => {
+  const meta = { contentType: "image/jpeg" }
+
+  it("laisse l'utilisateur envoyer et relire sa photo", async () => {
+    const storage = env.authenticatedContext("kofi").storage()
+    await assertSucceeds(uploadBytes(ref(storage, "users/kofi/avatar.jpg"), jpeg, meta))
+    await assertSucceeds(getBytes(ref(storage, "users/kofi/avatar.jpg")))
+    await assertSucceeds(uploadBytes(ref(storage, "users/kofi/avatar.jpg"), jpeg, meta))
+  })
+
+  it("laisse l'équipe 2W la lire, pas les autres utilisateurs", async () => {
+    await env.withSecurityRulesDisabled(async (context) => {
+      await uploadBytes(ref(context.storage(), "users/ama/avatar.jpg"), jpeg, meta)
+    })
+    await assertSucceeds(
+      getBytes(
+        ref(env.authenticatedContext("boss", { admin: true }).storage(), "users/ama/avatar.jpg"),
+      ),
+    )
+    await assertFails(
+      getBytes(ref(env.authenticatedContext("kofi").storage(), "users/ama/avatar.jpg")),
+    )
+    await assertFails(getBytes(ref(env.unauthenticatedContext().storage(), "users/ama/avatar.jpg")))
+  })
+
+  it("refuse d'écrire chez un autre, hors connexion, ou sous un autre nom", async () => {
+    const storage = env.authenticatedContext("kofi").storage()
+    await assertFails(uploadBytes(ref(storage, "users/ama/avatar.jpg"), jpeg, meta))
+    await assertFails(uploadBytes(ref(storage, "users/kofi/virus.jpg"), jpeg, meta))
+    await assertFails(
+      uploadBytes(ref(env.unauthenticatedContext().storage(), "users/kofi/avatar.jpg"), jpeg, meta),
+    )
+  })
+
+  it("refuse un fichier trop lourd ou qui n'est pas un JPEG", async () => {
+    const storage = env.authenticatedContext("kofi").storage()
+    await assertFails(
+      uploadBytes(ref(storage, "users/kofi/avatar.jpg"), new Uint8Array(2 * 1024 * 1024 + 1), meta),
+    )
+    await assertFails(
+      uploadBytes(ref(storage, "users/kofi/avatar.jpg"), jpeg, { contentType: "image/png" }),
+    )
+  })
+
+  it("refuse la suppression directe", async () => {
+    const storage = env.authenticatedContext("kofi").storage()
+    await assertSucceeds(uploadBytes(ref(storage, "users/kofi/avatar.jpg"), jpeg, meta))
+    await assertFails(deleteObject(ref(storage, "users/kofi/avatar.jpg")))
+  })
+})
+
 describe("règles Storage : pièces du marchand", () => {
   const meta = { contentType: "image/jpeg" }
 
