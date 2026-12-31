@@ -10,7 +10,12 @@ const SCRYPT_OPTIONS = { N: 16_384, r: 8, p: 1 } as const
  * permettrait de retrouver un PIN à 4 chiffres en quelques secondes.
  */
 function pepper(): string {
-  return process.env.PIN_PEPPER ?? ""
+  const value = process.env.PIN_PEPPER
+  if (!value) {
+    // Mieux vaut échouer que hacher avec un poivre vide : la fonction doit déclarer le secret.
+    throw new Error("PIN_PEPPER est absent : la fonction doit déclarer le secret PIN_PEPPER.")
+  }
+  return value
 }
 
 function derive(pin: string, salt: Buffer): Promise<Buffer> {

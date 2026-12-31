@@ -1,5 +1,6 @@
 import { Timestamp } from "firebase-admin/firestore"
 import { DEFAULT_LIMITS } from "../../config"
+import { IdempotencyKeyReusedException } from "../../exceptions/common/idempotency_key_reused.exception"
 import { AccountBlockedException } from "../../exceptions/auth/account_blocked.exception"
 import { AccountLockedException } from "../../exceptions/auth/account_locked.exception"
 import { PinChangeRequiredException } from "../../exceptions/auth/pin_change_required.exception"
@@ -98,6 +99,10 @@ export default class PayService {
 
       if (existing.exists) {
         const done = existing.data() as TransactionDoc
+        // Même clé pour un autre montant ou un autre marchand : ce n'est pas un rejeu.
+        if (done.amount !== params.amount || done.merchantCode !== params.merchantCode) {
+          throw new IdempotencyKeyReusedException()
+        }
         return {
           kind: "paid",
           result: toResult(existing.id, done, true),

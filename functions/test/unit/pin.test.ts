@@ -51,3 +51,19 @@ describe("pin", () => {
     await expect(burnPinVerification("1234")).resolves.toBeUndefined()
   })
 })
+
+describe("pin sans poivre", () => {
+  it("refuse de hacher ou de vérifier quand PIN_PEPPER est absent", async () => {
+    const saved = process.env.PIN_PEPPER
+    const hash = await hashPin("4821")
+    try {
+      delete process.env.PIN_PEPPER
+      await expect(hashPin("4821")).rejects.toThrow("PIN_PEPPER")
+      await expect(verifyPin("4821", hash)).rejects.toThrow("PIN_PEPPER")
+      process.env.PIN_PEPPER = ""
+      await expect(hashPin("4821")).rejects.toThrow("PIN_PEPPER")
+    } finally {
+      process.env.PIN_PEPPER = saved
+    }
+  })
+})
