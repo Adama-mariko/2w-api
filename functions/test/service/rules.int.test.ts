@@ -33,6 +33,11 @@ beforeEach(async () => {
     await setDoc(doc(db, "merchants/ama"), { uid: "ama", status: "pending", idFrontPath: "x" })
     await setDoc(doc(db, "notifications/n1"), { uid: "kofi", title: "Cash reçu", read: false })
     await setDoc(doc(db, "notifications/n2"), { uid: "ama", title: "Autre", read: false })
+    await setDoc(doc(db, "transactions/t1"), {
+      participants: ["kofi", "ama"],
+      status: "success",
+      amount: 5_000,
+    })
     await context
       .storage()
       .ref("merchants/ama/id_front.jpg")
@@ -106,6 +111,35 @@ describe("règles Firestore : marchands", () => {
     const db = env.authenticatedContext("ama").firestore()
     await assertFails(updateDoc(doc(db, "merchants/ama"), { status: "validated" }))
     await assertFails(setDoc(doc(db, "merchants/ama"), { status: "validated" }))
+  })
+})
+
+describe("règles Firestore : transactions", () => {
+  it("laisse chaque partie et l'administration lire la transaction, pas un tiers", async () => {
+    await assertSucceeds(
+      getDoc(doc(env.authenticatedContext("kofi").firestore(), "transactions/t1")),
+    )
+    await assertSucceeds(
+      getDoc(doc(env.authenticatedContext("ama").firestore(), "transactions/t1")),
+    )
+    await assertSucceeds(
+      getDoc(doc(env.authenticatedContext("boss", { admin: true }).firestore(), "transactions/t1")),
+    )
+    await assertFails(
+      getDoc(doc(env.authenticatedContext("intrus").firestore(), "transactions/t1")),
+    )
+    await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), "transactions/t1")))
+  })
+
+  it("refuse toute écriture, y compris par l'administration", async () => {
+    for (const db of [
+      env.authenticatedContext("kofi").firestore(),
+      env.authenticatedContext("boss", { admin: true }).firestore(),
+    ]) {
+      await assertFails(updateDoc(doc(db, "transactions/t1"), { amount: 1 }))
+      await assertFails(setDoc(doc(db, "transactions/t2"), { participants: ["kofi"], amount: 9 }))
+      await assertFails(deleteDoc(doc(db, "transactions/t1")))
+    }
   })
 })
 
