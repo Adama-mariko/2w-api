@@ -35,6 +35,12 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Dépenses : notes personnelles, lues par leur auteur seulement. Écriture par les fonctions.
+    match /expenses/{id} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow write: if false;
+    }
+
     // Notifications : chacun lit les siennes et peut seulement les marquer comme lues.
     match /notifications/{id} {
       allow read: if signedIn() && resource.data.uid == request.auth.uid;

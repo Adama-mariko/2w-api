@@ -33,6 +33,7 @@ beforeEach(async () => {
     await setDoc(doc(db, "merchants/ama"), { uid: "ama", status: "pending", idFrontPath: "x" })
     await setDoc(doc(db, "notifications/n1"), { uid: "kofi", title: "Cash reçu", read: false })
     await setDoc(doc(db, "notifications/n2"), { uid: "ama", title: "Autre", read: false })
+    await setDoc(doc(db, "expenses/e1"), { uid: "kofi", label: "Transport", amount: 3_000 })
     await setDoc(doc(db, "transactions/t1"), {
       participants: ["kofi", "ama"],
       status: "success",
