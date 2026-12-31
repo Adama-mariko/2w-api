@@ -7,6 +7,12 @@ export { changePin, login, register } from "./handlers/auth/auth.handlers"
 export { resetPin, setUserBlocked, topUp } from "./handlers/admin/admin.handlers"
 export { adminStats, merchantStats } from "./handlers/stats/stats.handlers"
 export { addExpense, budget, deleteExpense } from "./handlers/expense/expense.handlers"
+export {
+  onNotificationCreated,
+  onPaymentCreated,
+  registerDevice,
+  unregisterDevice,
+} from "./handlers/notification/notification.handlers"
 export { pay } from "./handlers/payment/payment.handlers"
 export {
   approveMerchant,

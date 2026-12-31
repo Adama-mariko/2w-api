@@ -144,6 +144,18 @@ describe("règles Firestore : transactions", () => {
   })
 })
 
+describe("règles Firestore : appareils", () => {
+  it("cache les jetons de notification à tout le monde, même à leur propriétaire", async () => {
+    for (const db of [
+      env.authenticatedContext("kofi").firestore(),
+      env.authenticatedContext("boss", { admin: true }).firestore(),
+    ]) {
+      await assertFails(getDoc(doc(db, "devices/kofi")))
+      await assertFails(setDoc(doc(db, "devices/kofi"), { tokens: ["x"] }))
+    }
+  })
+})
+
 describe("règles Firestore : notifications", () => {
   it("laisse lire ses propres notifications seulement", async () => {
     const db = env.authenticatedContext("kofi").firestore()
