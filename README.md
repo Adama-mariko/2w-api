@@ -31,6 +31,21 @@ Le déploiement se fait avec `firebase deploy --only functions`, une fois le pro
 - **Jetons de connexion** : `createCustomToken` demande le rôle IAM « Service Account Token Creator » au compte de service des fonctions (une seule fois, dans la console Google Cloud).
 - Les règles Firestore refusent tout par défaut. Aucun client n'écrit un solde.
 
+## Administration
+
+Les actions réservées à l'administrateur sont des fonctions appelables (`topUp`, `resetPin`, `setUserBlocked`, `approveMerchant`, `rejectMerchant`). Elles exigent le rôle `admin` sur le compte connecté.
+
+Une fois par environnement, depuis `functions/` :
+
+```bash
+# 1. Créer le compte admin dans Firebase Auth (e-mail + mot de passe), puis lui donner le rôle
+node scripts/admin_tools.mjs grant-admin admin@exemple.com
+# 2. Créer les plafonds (100 000 FCFA par paiement, 500 000 FCFA par mois)
+node scripts/admin_tools.mjs seed-limits
+```
+
+Définissez avant `GCLOUD_PROJECT` (et `gcloud auth application-default login` en production). Les plafonds se changent ensuite dans le document `config/limits`.
+
 ## Code
 
 L'organisation suit celle de jeko-api : `handlers` (fonctions appelables) → `validators` (zod) → `services` (une classe par cas d'usage, méthode `call()`) → `exceptions` de domaine `{ id, message, extras }`.
