@@ -1,4 +1,5 @@
 import { FieldValue, Timestamp } from "firebase-admin/firestore"
+import { IdempotencyKeyReusedException } from "../../exceptions/common/idempotency_key_reused.exception"
 import { UserNotFoundException } from "../../exceptions/user/user_not_found.exception"
 import { db } from "../../firebase"
 import { Collections } from "../../models/collections"
@@ -38,6 +39,9 @@ export default class TopUpService {
 
       if (existing.exists) {
         const done = existing.data() as TransactionDoc
+        if (done.amount !== params.amount || done.recipientUid !== params.userUid) {
+          throw new IdempotencyKeyReusedException()
+        }
         return {
           transactionId: existing.id,
           reference: done.reference,

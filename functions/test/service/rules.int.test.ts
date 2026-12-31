@@ -166,6 +166,7 @@ describe("règles Firestore : notifications", () => {
   it("laisse seulement les marquer comme lues", async () => {
     const db = env.authenticatedContext("kofi").firestore()
     await assertSucceeds(updateDoc(doc(db, "notifications/n1"), { read: true }))
+    await assertFails(updateDoc(doc(db, "notifications/n1"), { read: "oui" }))
     await assertFails(
       updateDoc(doc(db, "notifications/n1"), { title: "Cash reçu + 1 000 000 FCFA" }),
     )

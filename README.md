@@ -46,6 +46,19 @@ node scripts/admin_tools.mjs seed-limits
 
 Définissez avant `GCLOUD_PROJECT` (et `gcloud auth application-default login` en production). Les plafonds se changent ensuite dans le document `config/limits`.
 
+## Sécurité
+
+**En place et testé** : un client n'écrit jamais dans Firestore ; le PIN est haché (scrypt, sel, poivre `PIN_PEPPER`) et n'est lisible par personne ; 3 PIN faux bloquent 15 minutes, même avec des essais simultanés ; le débit, le crédit et le plafond mensuel sont dans une seule transaction ; une clé d'idempotence évite le double paiement et refuse d'être réutilisée pour un autre montant ou un autre marchand ; les pièces d'identité ne sont lisibles que par l'équipe 2W ; la fonction refuse de hacher un PIN si le secret `PIN_PEPPER` n'est pas déclaré.
+
+**À faire au déploiement** :
+
+- Créer le secret : `firebase functions:secrets:set PIN_PEPPER` (une longue valeur aléatoire, à ne jamais changer ensuite : tous les PIN deviendraient invalides).
+- Donner au compte de service des fonctions le rôle « Créateur de jetons du compte de service » (nécessaire à `createCustomToken`).
+- Activer **App Check** (Play Integrity) dans l'application, puis `enforceAppCheck: true` sur les fonctions appelables : seule l'application officielle pourra alors les appeler.
+- Créer le compte admin avec `scripts/admin_tools.mjs grant-admin`, et lui activer la double authentification Google.
+
+**Limites connues** (inhérentes au choix d'un PIN à 4 chiffres, validé avec le client) : quelqu'un qui connaît un numéro de téléphone peut bloquer ce compte 15 minutes en tapant 3 faux PIN ; un marchand peut renvoyer ses pièces après validation (l'administration ne les relit pas automatiquement).
+
 ## Code
 
 L'organisation suit celle de jeko-api : `handlers` (fonctions appelables) → `validators` (zod) → `services` (une classe par cas d'usage, méthode `call()`) → `exceptions` de domaine `{ id, message, extras }`.
