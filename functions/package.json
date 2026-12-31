@@ -1,0 +1,36 @@
+{
+  "name": "2w-functions",
+  "private": true,
+  "description": "Cloud Functions de 2W",
+  "main": "lib/index.js",
+  "engines": {
+    "node": "22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "firebase emulators:exec --only firestore,auth,storage --project demo-2w \"vitest run\"",
+    "test:unit": "vitest run test/unit",
+    "serve": "npm run build && firebase emulators:start --project demo-2w",
+    "deploy": "firebase deploy --only functions"
+  },
+  "dependencies": {
+    "firebase-admin": "^14.7.0",
+    "firebase-functions": "^7.4.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
+    "firebase-tools": "^15.40.0",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.79.0",
+    "vitest": "^5.1.2"
+  }
+}
