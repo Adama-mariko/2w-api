@@ -12,8 +12,8 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "firebase emulators:exec --only firestore,auth,storage --project demo-2w \"npx vitest run\"",
-    "test:unit": "vitest run test/unit",
+    "test": "firebase emulators:exec --only firestore,auth,storage --project demo-2w \"npx vitest run --pool=forks\"",
+    "test:unit": "vitest run --pool=forks test/unit",
     "serve": "npm run build && firebase emulators:start --project demo-2w",
     "deploy": "firebase deploy --only functions"
   },

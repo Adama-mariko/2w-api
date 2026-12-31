@@ -8,5 +8,6 @@ export const Collections = {
   counters: "counters",
   monthlySpend: "monthlySpend",
   notifications: "notifications",
+  devices: "devices",
   config: "config",
 } as const
