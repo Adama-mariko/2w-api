@@ -12,7 +12,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "firebase emulators:exec --only firestore,auth,storage --project demo-2w \"vitest run\"",
+    "test": "firebase emulators:exec --only firestore,auth,storage --project demo-2w \"npx vitest run\"",
     "test:unit": "vitest run test/unit",
     "serve": "npm run build && firebase emulators:start --project demo-2w",
     "deploy": "firebase deploy --only functions"
@@ -24,8 +24,10 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@firebase/rules-unit-testing": "^5.0.2",
     "@types/node": "^26.6.12",
     "eslint": "^10.17.0",
+    "firebase": "^12.19.0",
     "firebase-tools": "^15.40.0",
     "globals": "^17.15.1",
     "prettier": "^3.10.3",

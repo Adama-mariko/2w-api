@@ -26,6 +26,17 @@ firebase emulators:start
 
 Le déploiement se fait avec `firebase deploy --only functions`, une fois le projet Firebase de Charles disponible.
 
+## Secrets et déploiement
+
+- **`PIN_PEPPER`** : secret côté serveur mélangé au PIN avant le hachage. Sans lui, un PIN à 4 chiffres se retrouve en quelques secondes si la base est copiée. En local, copiez `functions/.secret.local.example` en `functions/.secret.local`. En production : `firebase functions:secrets:set PIN_PEPPER`. Changer sa valeur invalide tous les PIN existants.
+- **Jetons de connexion** : `createCustomToken` demande le rôle IAM « Service Account Token Creator » au compte de service des fonctions (une seule fois, dans la console Google Cloud).
+- Les règles Firestore refusent tout par défaut. Aucun client n'écrit un solde.
+
 ## Code
 
-Le plan des fonctions et des règles métier est dans `PLAN.md` du dossier local `2w/`.
+L'organisation suit celle de jeko-api : `handlers` (fonctions appelables) → `validators` (zod) → `services` (une classe par cas d'usage, méthode `call()`) → `exceptions` de domaine `{ id, message, extras }`.
+
+```bash
+cd functions
+npm run format:check && npm run lint && npm run typecheck && npm run build && npm test
+```

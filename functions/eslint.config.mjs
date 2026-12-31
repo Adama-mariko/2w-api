@@ -23,7 +23,7 @@ export default tseslint.config(
     rules: { "no-console": "off" },
   },
   {
-    files: ["**/*.mjs", "vitest.config.ts"],
+    files: ["**/*.mjs", "vitest.config.mts"],
     ...tseslint.configs.disableTypeChecked,
   },
 )
