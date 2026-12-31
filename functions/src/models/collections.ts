@@ -3,6 +3,7 @@ export const Collections = {
   secrets: "secrets",
   phones: "phones",
   merchants: "merchants",
+  merchantCodes: "merchantCodes",
   transactions: "transactions",
   counters: "counters",
   monthlySpend: "monthlySpend",

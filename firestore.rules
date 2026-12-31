@@ -1,8 +1,8 @@
 rules_version = '2';
 
 // Tout est refusé par défaut. Chaque collection est ouverte seulement quand la fonctionnalité
-// qui l'utilise est livrée. Un client ne peut jamais écrire : toute modification passe par une
-// Cloud Function (solde, PIN, marchand, transactions).
+// qui l'utilise est livrée. Un client ne peut jamais créer ni supprimer de document : toute
+// modification passe par une Cloud Function (solde, PIN, marchand, transactions).
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() {
@@ -13,10 +13,29 @@ service cloud.firestore {
       return signedIn() && request.auth.uid == uid;
     }
 
-    // Profil de l'utilisateur : lecture de son propre document seulement.
+    function isAdmin() {
+      return signedIn() && request.auth.token.get('admin', false) == true;
+    }
+
+    // Profil : lecture de son propre document, ou par un administrateur.
     match /users/{uid} {
-      allow read: if isOwner(uid);
+      allow read: if isOwner(uid) || isAdmin();
       allow write: if false;
+    }
+
+    // Demande marchand : visible par son auteur et par l'administration.
+    match /merchants/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow write: if false;
+    }
+
+    // Notifications : chacun lit les siennes et peut seulement les marquer comme lues.
+    match /notifications/{id} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow update: if signedIn()
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
+      allow create, delete: if false;
     }
 
     match /{document=**} {
