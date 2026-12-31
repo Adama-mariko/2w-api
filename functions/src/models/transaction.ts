@@ -30,6 +30,10 @@ export interface TransactionDoc {
   merchantCode: string | null
   payerBalanceAfter: number | null
   merchantBalanceAfter: number | null
+  /** Recharge : le compte crédité, et l'administrateur qui l'a faite. */
+  recipientUid: string | null
+  recipientBalanceAfter: number | null
+  adminUid: string | null
   /** Les deux parties : sert à l'historique de chacun (array-contains). */
   participants: string[]
   idempotencyKey: string | null
