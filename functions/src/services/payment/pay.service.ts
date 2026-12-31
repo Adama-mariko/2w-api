@@ -186,6 +186,9 @@ export default class PayService {
       tx.update(db.collection(Collections.users).doc(merchantUid), {
         balance: merchantBalanceAfter,
       })
+      tx.update(db.collection(Collections.merchants).doc(merchantUid), {
+        lastSaleAt: transaction.createdAt,
+      })
       tx.set(spendRef, {
         uid: params.uid,
         month,
