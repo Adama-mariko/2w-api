@@ -11,3 +11,4 @@ serviceAccount*.json
 !.vscode/extensions.json
 .idea
 .DS_Store
+.secret.local
