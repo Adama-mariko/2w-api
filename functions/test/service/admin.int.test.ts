@@ -13,6 +13,7 @@ import ChangePinService from "../../src/services/auth/change_pin.service"
 import ResetPinService from "../../src/services/admin/reset_pin.service"
 import SetUserBlockedService from "../../src/services/admin/set_user_blocked.service"
 import TopUpService, { type TopUpParams } from "../../src/services/admin/top_up.service"
+import GetLimitsService from "../../src/services/admin/get_limits.service"
 import PayService from "../../src/services/payment/pay.service"
 import { monthKey } from "../../src/utils/time"
 import { catchError, clearFirestore, readDoc } from "../helpers/emulator"
@@ -243,5 +244,29 @@ describe("setUserBlocked", () => {
     expect(
       await catchError(service.call({ adminUid, userUid: "inconnu", blocked: true })),
     ).toBeInstanceOf(UserNotFoundException)
+  })
+})
+
+describe("getLimits", () => {
+  beforeEach(clearFirestore)
+
+  it("renvoie les plafonds par défaut de la V1 quand config/limits n'existe pas", async () => {
+    expect(await new GetLimitsService().call()).toEqual({
+      maxPerPayment: 100_000,
+      maxPerMonth: 500_000,
+    })
+  })
+
+  it("renvoie les plafonds de config/limits, et complète avec les valeurs par défaut", async () => {
+    await db.doc("config/limits").set({ maxPerPayment: 50_000, maxPerMonth: 200_000 })
+    expect(await new GetLimitsService().call()).toEqual({
+      maxPerPayment: 50_000,
+      maxPerMonth: 200_000,
+    })
+    await db.doc("config/limits").set({ maxPerPayment: 70_000 })
+    expect(await new GetLimitsService().call()).toEqual({
+      maxPerPayment: 70_000,
+      maxPerMonth: 500_000,
+    })
   })
 })
