@@ -11,6 +11,7 @@ import type { MonthlySpendDoc, TransactionDoc } from "../../src/models/transacti
 import LoginService from "../../src/services/auth/login.service"
 import ChangePinService from "../../src/services/auth/change_pin.service"
 import ResetPinService from "../../src/services/admin/reset_pin.service"
+import RevokeSessionsService from "../../src/services/admin/revoke_sessions.service"
 import SetUserBlockedService from "../../src/services/admin/set_user_blocked.service"
 import TopUpService, { type TopUpParams } from "../../src/services/admin/top_up.service"
 import GetLimitsService from "../../src/services/admin/get_limits.service"
@@ -268,5 +269,21 @@ describe("getLimits", () => {
       maxPerPayment: 70_000,
       maxPerMonth: 500_000,
     })
+  })
+})
+
+describe("revokeAdminSessions", () => {
+  it("révoque les sessions du compte admin et pas celles des autres", async () => {
+    const admin = await auth.createUser({ uid: "admin-sessions", email: "a@2w.test" })
+    const other = await auth.createUser({ uid: "other-sessions", email: "b@2w.test" })
+    const before = new Date(admin.tokensValidAfterTime ?? 0).getTime()
+
+    await new Promise((resolve) => setTimeout(resolve, 1100))
+    await new RevokeSessionsService().call(admin.uid)
+
+    const adminAfter = await auth.getUser(admin.uid)
+    const otherAfter = await auth.getUser(other.uid)
+    expect(new Date(adminAfter.tokensValidAfterTime ?? 0).getTime()).toBeGreaterThan(before)
+    expect(otherAfter.tokensValidAfterTime).toBe(other.tokensValidAfterTime)
   })
 })

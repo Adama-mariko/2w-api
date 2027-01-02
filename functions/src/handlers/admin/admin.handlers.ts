@@ -1,6 +1,7 @@
 import { onCall } from "firebase-functions/v2/https"
 import GetLimitsService from "../../services/admin/get_limits.service"
 import ResetPinService from "../../services/admin/reset_pin.service"
+import RevokeSessionsService from "../../services/admin/revoke_sessions.service"
 import SetUserBlockedService from "../../services/admin/set_user_blocked.service"
 import TopUpService from "../../services/admin/top_up.service"
 import { resetPinSchema, setUserBlockedSchema, topUpSchema } from "../../validators/admin.validator"
@@ -39,5 +40,12 @@ export const getLimits = onCall((request) =>
   run(() => {
     requireAdmin(request)
     return new GetLimitsService().call()
+  }),
+)
+
+export const revokeAdminSessions = onCall((request) =>
+  run(async () => {
+    await new RevokeSessionsService().call(requireAdmin(request))
+    return { ok: true }
   }),
 )
